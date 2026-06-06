@@ -1,0 +1,20 @@
+{
+  "name": "multi-cloud-dr-dashboard",
+  "version": "1.0.0",
+  "description": "Interactive control panel for AWS + GCP Disaster Recovery monitoring and simulation",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "author": "Cloud DR Engineer",
+  "license": "MIT"
+}

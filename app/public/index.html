@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multi-Cloud Disaster Recovery Control Panel</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- ChartJS for Metrics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="glass-bg"></div>
+  
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="logo-icon">
+          <i data-lucide="shield-alert" class="pulse-icon"></i>
+        </div>
+        <div>
+          <h1>MULTI-CLOUD RECOVERY HUB</h1>
+          <p class="subtitle">Autonomous Cross-Cloud Failover & Backup Orchestrator</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="status-indicator-container">
+          <span class="status-label">GLOBAL GATEWAY ROUTE:</span>
+          <div id="dns-badge" class="badge aws-badge">
+            <i data-lucide="globe" class="icon-sm"></i>
+            <span id="dns-badge-text">Route53 → AWS EC2</span>
+          </div>
+        </div>
+        <div class="status-indicator-container">
+          <span class="status-label">SYSTEM HEALTH:</span>
+          <div id="system-status" class="status-pill status-healthy">
+            <span class="pulse-dot"></span>
+            <span id="system-status-text">AWS ACTIVE</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="dashboard-grid">
+      
+      <!-- Column 1: Controls & Health Indicators -->
+      <section class="grid-col panel-controls">
+        <!-- AWS Health Card -->
+        <div class="card provider-card aws-card" id="aws-control-card">
+          <div class="card-header">
+            <div class="provider-title">
+              <i data-lucide="cloud" class="aws-color"></i>
+              <h3>Amazon Web Services</h3>
+            </div>
+            <div class="pill-status online" id="aws-node-status">ONLINE</div>
+          </div>
+          <div class="card-body">
+            <div class="metric-row">
+              <span class="m-label">EC2 Web Instance</span>
+              <span class="m-value text-glow" id="aws-ec2-val">i-0a2b1c3d (t3.micro)</span>
+            </div>
+            <div class="metric-row">
+              <span class="m-label">RDS PostgreSQL</span>
+              <span class="m-value" id="aws-rds-val">db-primary (db.t3.micro)</span>
+            </div>
+            <div class="metric-row">
+              <span class="m-label">S3 Asset Store</span>
+              <span class="m-value">multi-cloud-dr-assets-prod</span>
+            </div>
+            <div class="progress-bar-container">
+              <span class="bar-label">EC2 CPU Utilization</span>
+              <div class="progress-bar">
+                <div class="bar-fill aws-bg" id="aws-cpu-fill" style="width: 24%;"></div>
+              </div>
+              <span class="bar-percentage" id="aws-cpu-text">24%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- GCP Health Card -->
+        <div class="card provider-card gcp-card" id="gcp-control-card">
+          <div class="card-header">
+            <div class="provider-title">
+              <i data-lucide="cloud-lightning" class="gcp-color"></i>
+              <h3>Google Cloud Platform</h3>
+            </div>
+            <div class="pill-status standby" id="gcp-node-status">STANDBY</div>
+          </div>
+          <div class="card-body">
+            <div class="metric-row">
+              <span class="m-label">Compute Engine</span>
+              <span class="m-value" id="gcp-ce-val">dr-failover-vm (e2-micro)</span>
+            </div>
+            <div class="metric-row">
+              <span class="m-label">Cloud SQL Standby</span>
+              <span class="m-value" id="gcp-sql-val">db-replica (Standby)</span>
+            </div>
+            <div class="metric-row">
+              <span class="m-label">GCS Backup Bucket</span>
+              <span class="m-value">multi-cloud-dr-backups-gcs</span>
+            </div>
+            <div class="progress-bar-container">
+              <span class="bar-label">VM CPU Utilization</span>
+              <div class="progress-bar">
+                <div class="bar-fill gcp-bg" id="gcp-cpu-fill" style="width: 2%;"></div>
+              </div>
+              <span class="bar-percentage" id="gcp-cpu-text">2%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- DR Orchestration Panel -->
+        <div class="card control-actions-card">
+          <div class="card-header">
+            <h3>DR Orchestration Controls</h3>
+          </div>
+          <div class="card-body action-buttons">
+            <button id="btn-backup" class="btn btn-primary">
+              <i data-lucide="database-backup"></i>
+              <span>Trigger Backup Sync</span>
+            </button>
+            <button id="btn-outage" class="btn btn-danger">
+              <i data-lucide="zap-off"></i>
+              <span>Simulate AWS Outage</span>
+            </button>
+            <button id="btn-reset" class="btn btn-secondary">
+              <i data-lucide="refresh-cw"></i>
+              <span>Reset & Sync Back</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Column 2: Live Animated Topology Map -->
+      <section class="grid-col panel-map">
+        <div class="card topology-card">
+          <div class="card-header">
+            <div class="topology-header-left">
+              <i data-lucide="network"></i>
+              <h3>Active System Topology</h3>
+            </div>
+            <div class="replication-indicator" id="rep-indicator">
+              <i data-lucide="refresh-cw" class="spin-icon"></i>
+              <span id="rep-text">DB Sync: In-Sync</span>
+            </div>
+          </div>
+          <div class="card-body topology-container">
+            <!-- Topology Diagram -->
+            <div class="topology-network">
+              
+              <!-- DNS Resolver Node -->
+              <div class="network-node dns-node" id="node-dns">
+                <div class="node-icon"><i data-lucide="git-branch"></i></div>
+                <div class="node-label">Route 53 DNS</div>
+                <div class="node-sublabel">app.multicloud-dr.com</div>
+              </div>
+
+              <!-- Connecting Paths -->
+              <svg class="connection-svg">
+                <!-- DNS to AWS Path -->
+                <path id="path-dns-aws" class="net-path path-active" d="M 330,80 L 175,200" />
+                <!-- DNS to GCP Path -->
+                <path id="path-dns-gcp" class="net-path" d="M 330,80 L 485,200" />
+                <!-- AWS S3 to GCP GCS Sync Path -->
+                <path id="path-aws-gcp-sync" class="net-path path-dashed" d="M 175,320 L 485,320" />
+              </svg>
+
+              <!-- Cloud Containers -->
+              <div class="cloud-boundary aws-boundary active-border" id="aws-boundary">
+                <span class="cloud-label aws-color">Amazon Web Services VPC</span>
+                
+                <div class="network-node inner-node" id="node-aws-ec2">
+                  <div class="node-icon"><i data-lucide="server"></i></div>
+                  <span class="node-txt">EC2 Web Server</span>
+                </div>
+                
+                <div class="network-node inner-node" id="node-aws-rds">
+                  <div class="node-icon"><i data-lucide="database"></i></div>
+                  <span class="node-txt">RDS PostgreSQL</span>
+                </div>
+                
+                <div class="network-node inner-node" id="node-aws-s3">
+                  <div class="node-icon"><i data-lucide="folder-open"></i></div>
+                  <span class="node-txt">S3 Asset Bucket</span>
+                </div>
+              </div>
+
+              <div class="cloud-boundary gcp-boundary" id="gcp-boundary">
+                <span class="cloud-label gcp-color">Google Cloud VPC</span>
+                
+                <div class="network-node inner-node" id="node-gcp-ce">
+                  <div class="node-icon"><i data-lucide="server"></i></div>
+                  <span class="node-txt">Compute Engine DR</span>
+                </div>
+                
+                <div class="network-node inner-node" id="node-gcp-sql">
+                  <div class="node-icon"><i data-lucide="database"></i></div>
+                  <span class="node-txt">Cloud SQL Standby</span>
+                </div>
+                
+                <div class="network-node inner-node" id="node-gcp-gcs">
+                  <div class="node-icon"><i data-lucide="archive"></i></div>
+                  <span class="node-txt">GCS Backup Bucket</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Column 3: Metrics & Shell Console -->
+      <section class="grid-col panel-logs">
+        <!-- Live System Performance -->
+        <div class="card metrics-card">
+          <div class="card-header">
+            <h3>System Performance Indicators</h3>
+          </div>
+          <div class="card-body metrics-grid">
+            <div class="metric-box">
+              <span class="box-title">Uptime</span>
+              <span class="box-value text-glow" id="val-uptime">99.98%</span>
+            </div>
+            <div class="metric-box">
+              <span class="box-title">Response Latency</span>
+              <span class="box-value" id="val-latency">45 ms</span>
+            </div>
+            <div class="metric-box">
+              <span class="box-title">Last Backup File</span>
+              <span class="box-value" id="val-backup-size">14.2 MB</span>
+            </div>
+            <div class="metric-box">
+              <span class="box-title">Active Database Mode</span>
+              <span class="box-value" id="val-db-mode">Primary (Read/Write)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Terminal Console Logger -->
+        <div class="card console-card">
+          <div class="card-header">
+            <div class="console-header-left">
+              <i data-lucide="terminal"></i>
+              <h3>Telemetry & Logs Console</h3>
+            </div>
+            <button id="btn-clear-console" class="btn-text">Clear Console</button>
+          </div>
+          <div class="card-body console-body" id="console-logs">
+            <div class="console-line line-info">
+              <span class="c-time">[16:44:04]</span>
+              <span class="c-tag tag-system">SYSTEM</span>
+              <span class="c-msg">Multi-cloud Disaster Recovery orchestrator dashboard initialized.</span>
+            </div>
+            <div class="console-line line-success">
+              <span class="c-time">[16:44:05]</span>
+              <span class="c-tag tag-dashboard">DASHBOARD</span>
+              <span class="c-msg">Awaiting operations. Ready to simulate cross-cloud failovers.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Backup History -->
+        <div class="card history-card">
+          <div class="card-header">
+            <h3>Backup Replication History</h3>
+          </div>
+          <div class="card-body table-container">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Backup File Size</th>
+                  <th>Cloud Destination</th>
+                  <th>Integrity Check</th>
+                </tr>
+              </thead>
+              <tbody id="backup-history-body">
+                <!-- Rows injected dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
